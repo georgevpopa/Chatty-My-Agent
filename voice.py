@@ -44,5 +44,9 @@ def text_to_speech(text: str):
     """Speak text using Windows built-in TTS."""
     # Use PowerShell SAPI
     escaped = text.replace("'", "''").replace('"', '`"')[:500]
-    cmd = f'powershell -command "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Speak(\'{escaped}\')"'
-    subprocess.run(cmd, shell=True, capture_output=True)
+    cmd = [
+        "powershell",
+        "-Command",
+        f"Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Speak('{escaped}')"
+    ]
+    subprocess.run(cmd, capture_output=True)
