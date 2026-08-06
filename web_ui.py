@@ -223,12 +223,15 @@ def chat_endpoint():
                 return jsonify({"response": f"Error: {e}"})
         else:
             try:
-                p = Path(path)
+                p = Path(path).resolve()
+                base_path = Path.cwd().resolve()
+                if not p.is_relative_to(base_path):
+                    return jsonify({"response": f"Error: Access denied. Cannot index paths outside the project directory."})
                 if p.is_dir():
-                    stats = index_folder(path)
+                    stats = index_folder(str(p))
                     return jsonify({"response": f"Indexed {stats['files']} files ({stats['chunks']} chunks)"})
                 elif p.is_file():
-                    n = index_file(path)
+                    n = index_file(str(p))
                     return jsonify({"response": f"Indexed {p.name} ({n} chunks)"})
                 else:
                     return jsonify({"response": f"Path not found: {path}"})
@@ -241,9 +244,17 @@ def chat_endpoint():
         results = web_search(query)
         messages.append({"role": "user", "content": f"Search results for '{query}':\n{results}\nSummarize."})
     elif user_msg.startswith("/read "):
-        path = user_msg[6:]
-        content = read_file(path)
-        messages.append({"role": "user", "content": f"File `{path}`:\n```\n{content}\n```\nAnalyze."})
+        path = user_msg[6:].strip()
+        try:
+            p = Path(path).resolve()
+            base_path = Path.cwd().resolve()
+            if not p.is_relative_to(base_path):
+                messages.append({"role": "user", "content": f"Error: Access denied. Cannot read paths outside the project directory."})
+            else:
+                content = read_file(str(p))
+                messages.append({"role": "user", "content": f"File `{path}`:\n```\n{content}\n```\nAnalyze."})
+        except Exception as e:
+            messages.append({"role": "user", "content": f"Error resolving path: {e}"})
     elif user_msg.startswith("/run "):
         cmd = user_msg[5:]
         output = run_command(cmd)
