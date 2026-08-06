@@ -20,7 +20,7 @@ from storage import (load_config, save_config, load_aliases, save_aliases, save_
 from help_text import show_help
 from plugins import list_plugins, run_plugin, create_example_plugin
 from autonomous import run_autonomous
-from rag import index_file, index_folder, search as rag_search, get_context_for_query, list_indexed, clear_index, MODES as KNOWLEDGE_MODES
+from rag import index_file, index_folder, get_context_for_query, list_indexed, clear_index, MODES as KNOWLEDGE_MODES
 
 TIPS = [
     "💡 Use /context to pin files the AI should always know about.",
