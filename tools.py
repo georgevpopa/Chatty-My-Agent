@@ -1,3 +1,4 @@
+import os
 import subprocess
 import socket
 import urllib.request
@@ -54,9 +55,20 @@ def scan_project(path: str) -> str:
     ignore = {".git", "__pycache__", "node_modules", ".venv", "venv", ".env", "dist", "build"}
     lines = []
     file_count = 0
-    for item in sorted(p.rglob("*")):
-        if any(part in ignore for part in item.parts):
-            continue
+
+    if any(part in ignore for part in p.parts):
+        return f"Project: {path}\nFiles (0):\n"
+
+    all_files = []
+    for root, dirs, files in os.walk(path):
+        dirs[:] = [d for d in dirs if d not in ignore]
+        root_path = Path(root)
+        for f in files:
+            if f in ignore:
+                continue
+            all_files.append(root_path / f)
+
+    for item in sorted(all_files):
         if item.is_file():
             rel = item.relative_to(p)
             size = item.stat().st_size
@@ -65,6 +77,7 @@ def scan_project(path: str) -> str:
             if file_count > 50:
                 lines.append("  ... (truncated, too many files)")
                 break
+
     return f"Project: {path}\nFiles ({file_count}):\n" + "\n".join(lines)
 
 
