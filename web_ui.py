@@ -200,42 +200,37 @@ def switch_knowledge():
     return jsonify({"error": "Unknown mode"}), 400
 
 
-@app.route("/chat", methods=["POST"])
-def chat_endpoint():
-    global messages, current_model, fallback_model, knowledge_mode
-    data = request.json
-    user_msg = data.get("message", "")
+def _handle_index_command(user_msg):
+    path = user_msg[7:].strip()
+    if path == "list":
+        try:
+            info = list_indexed()
+            return jsonify({"response": f"Indexed: {info['count']} chunks from {len(info['sources'])} files"})
+        except Exception as e:
+            return jsonify({"response": f"Error: {e}"})
+    elif path == "clear":
+        try:
+            clear_index()
+            return jsonify({"response": "Index cleared."})
+        except Exception as e:
+            return jsonify({"response": f"Error: {e}"})
+    else:
+        try:
+            p = Path(path)
+            if p.is_dir():
+                stats = index_folder(path)
+                return jsonify({"response": f"Indexed {stats['files']} files ({stats['chunks']} chunks)"})
+            elif p.is_file():
+                n = index_file(path)
+                return jsonify({"response": f"Indexed {p.name} ({n} chunks)"})
+            else:
+                return jsonify({"response": f"Path not found: {path}"})
+        except Exception as e:
+            return jsonify({"response": f"Error: {e}"})
 
-    # Handle /index command
-    if user_msg.startswith("/index "):
-        path = user_msg[7:].strip()
-        if path == "list":
-            try:
-                info = list_indexed()
-                return jsonify({"response": f"Indexed: {info['count']} chunks from {len(info['sources'])} files"})
-            except Exception as e:
-                return jsonify({"response": f"Error: {e}"})
-        elif path == "clear":
-            try:
-                clear_index()
-                return jsonify({"response": "Index cleared."})
-            except Exception as e:
-                return jsonify({"response": f"Error: {e}"})
-        else:
-            try:
-                p = Path(path)
-                if p.is_dir():
-                    stats = index_folder(path)
-                    return jsonify({"response": f"Indexed {stats['files']} files ({stats['chunks']} chunks)"})
-                elif p.is_file():
-                    n = index_file(path)
-                    return jsonify({"response": f"Indexed {p.name} ({n} chunks)"})
-                else:
-                    return jsonify({"response": f"Path not found: {path}"})
-            except Exception as e:
-                return jsonify({"response": f"Error: {e}"})
 
-    # Handle other commands
+def _process_special_commands(user_msg):
+    global messages
     if user_msg.startswith("/search "):
         query = user_msg[8:]
         results = web_search(query)
@@ -253,8 +248,11 @@ def chat_endpoint():
         return jsonify({"response": "Conversation cleared."})
     else:
         messages.append({"role": "user", "content": user_msg})
+    return None
 
-    # Add RAG context if in local/hybrid mode
+
+def _build_augmented_messages():
+    global messages, knowledge_mode
     augmented = messages.copy()
     if knowledge_mode in ("local", "hybrid") and messages:
         last_msg = messages[-1]["content"]
@@ -265,8 +263,11 @@ def chat_endpoint():
                 prefix += " - answer ONLY from this data"
             prefix += "]:\n\n"
             augmented = [{"role": "user", "content": prefix + rag_context}] + augmented
+    return augmented
 
-    # Get response with fallback
+
+def _call_model_with_fallback(augmented):
+    global current_model, fallback_model
     try:
         response = call_model(current_model, augmented)
     except Exception as e:
@@ -274,6 +275,29 @@ def chat_endpoint():
             response = call_model(fallback_model, augmented)
         except Exception as e2:
             response = f"Both providers failed:\n{current_model}: {e}\n{fallback_model}: {e2}"
+    return response
+
+
+@app.route("/chat", methods=["POST"])
+def chat_endpoint():
+    global messages, current_model, fallback_model, knowledge_mode
+    data = request.json
+    user_msg = data.get("message", "")
+
+    # Handle /index command
+    if user_msg.startswith("/index "):
+        return _handle_index_command(user_msg)
+
+    # Handle other commands
+    special_response = _process_special_commands(user_msg)
+    if special_response:
+        return special_response
+
+    # Add RAG context if in local/hybrid mode
+    augmented = _build_augmented_messages()
+
+    # Get response with fallback
+    response = _call_model_with_fallback(augmented)
 
     messages.append({"role": "assistant", "content": response})
     return jsonify({"response": response})
