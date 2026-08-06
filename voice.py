@@ -9,7 +9,6 @@ load_dotenv()
 def speech_to_text() -> str:
     """Record from microphone and transcribe using Groq Whisper."""
     import sounddevice as sd
-    import numpy as np
     import tempfile
     import wave
 
