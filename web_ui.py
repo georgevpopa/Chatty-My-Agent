@@ -1,7 +1,5 @@
 """Web UI for Chatty-My-Agent using Flask."""
-import os
 import sys
-import json
 from pathlib import Path
 from flask import Flask, render_template_string, request, jsonify
 from dotenv import load_dotenv
