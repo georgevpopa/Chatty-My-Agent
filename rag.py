@@ -134,17 +134,20 @@ def index_folder(folder_path: str) -> dict:
     ignore = {".git", "__pycache__", "node_modules", ".venv", "venv", "dist", "build"}
     stats = {"files": 0, "chunks": 0, "skipped": 0, "errors": []}
 
-    for item in path.rglob("*"):
-        if any(part in ignore for part in item.parts):
-            continue
-        if item.is_file() and item.suffix.lower() in SUPPORTED_EXTENSIONS:
-            try:
-                n = index_file(str(item))
-                stats["files"] += 1
-                stats["chunks"] += n
-            except Exception as e:
-                stats["errors"].append(f"{item}: {e}")
-                stats["skipped"] += 1
+    for root, dirs, files in os.walk(path):
+        # Prune ignored directories in-place
+        dirs[:] = [d for d in dirs if d not in ignore]
+
+        for file in files:
+            item = Path(root) / file
+            if item.suffix.lower() in SUPPORTED_EXTENSIONS:
+                try:
+                    n = index_file(str(item))
+                    stats["files"] += 1
+                    stats["chunks"] += n
+                except Exception as e:
+                    stats["errors"].append(f"{item}: {e}")
+                    stats["skipped"] += 1
 
     return stats
 
