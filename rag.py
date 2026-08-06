@@ -103,9 +103,13 @@ def index_file(file_path: str) -> int:
     embeddings = []
     metadatas = []
 
-    for i, chunk in enumerate(chunks):
+    if not chunks:
+        return 0
+
+    all_embeddings = model.encode(chunks).tolist()
+
+    for i, (chunk, embedding) in enumerate(zip(chunks, all_embeddings)):
         chunk_id = hashlib.md5(f"{file_path}:{i}:{chunk[:50]}".encode()).hexdigest()
-        embedding = model.encode(chunk).tolist()
         ids.append(chunk_id)
         documents.append(chunk)
         embeddings.append(embedding)
