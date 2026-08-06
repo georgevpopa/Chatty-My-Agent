@@ -90,6 +90,7 @@ def clipboard_paste() -> str:
 def check_port(port: int) -> str:
     """Check what's running on a port."""
     try:
+        port = int(port)
         result = subprocess.run(
             f"netstat -ano | findstr :{port}",
             shell=True, capture_output=True, text=True, timeout=5
