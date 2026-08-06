@@ -106,8 +106,8 @@ def docker_status() -> str:
     """Get docker container status."""
     try:
         result = subprocess.run(
-            "docker ps --format \"{{.Names}}\t{{.Status}}\t{{.Ports}}\"",
-            shell=True, capture_output=True, text=True, timeout=10
+            ["docker", "ps", "--format", "{{.Names}}\t{{.Status}}\t{{.Ports}}"],
+            capture_output=True, text=True, timeout=10
         )
         if result.returncode != 0:
             return f"Docker error: {result.stderr.strip()}"
