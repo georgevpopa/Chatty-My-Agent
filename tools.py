@@ -120,8 +120,8 @@ def docker_logs(container: str, lines: int = 50) -> str:
     """Get docker container logs."""
     try:
         result = subprocess.run(
-            f"docker logs --tail {lines} {container}",
-            shell=True, capture_output=True, text=True, timeout=10
+            ["docker", "logs", "--tail", str(lines), container],
+            capture_output=True, text=True, timeout=10
         )
         return (result.stdout + result.stderr).strip() or "(no logs)"
     except Exception as e:
