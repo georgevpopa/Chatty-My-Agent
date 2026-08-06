@@ -1,5 +1,4 @@
 import subprocess
-import socket
 import urllib.request
 from pathlib import Path
 
