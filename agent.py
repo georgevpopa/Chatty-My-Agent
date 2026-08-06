@@ -446,7 +446,7 @@ def main():
                 console.print(f"[red]Snippet '{name}' not found.[/red]")
             continue
 
-        # /todo
+        # Command: /todo
         if user_input.lower().startswith("/todo"):
             args = user_input[5:].strip()
             if not args:
@@ -456,7 +456,10 @@ def main():
                     for i, t in enumerate(todos, 1):
                         status = "✓" if t["done"] else "○"
                         style = "strike dim" if t["done"] else ""
-                        console.print(f"  [{style}]{status} {i}. {t['text']}[/{style}]")
+                        if style:
+                            console.print(f"  [{style}]{status} {i}. {t['text']}[/{style}]")
+                        else:
+                            console.print(f"  {status} {i}. {t['text']}")
                 continue
             if args.startswith("done "):
                 try:
