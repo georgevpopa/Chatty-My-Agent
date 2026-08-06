@@ -69,7 +69,7 @@ HTML = """
     </div>
     <div id="chat"></div>
     <div id="input-area">
-        <input id="input" placeholder="Ask anything... (/index path to add files, /search, /read, /run)" autofocus>
+        <input id="input" placeholder="Ask anything... (/index path to add files, /search, /read)" autofocus>
         <button id="send" onclick="send()">Send</button>
     </div>
     <script>
@@ -245,9 +245,7 @@ def chat_endpoint():
         content = read_file(path)
         messages.append({"role": "user", "content": f"File `{path}`:\n```\n{content}\n```\nAnalyze."})
     elif user_msg.startswith("/run "):
-        cmd = user_msg[5:]
-        output = run_command(cmd)
-        messages.append({"role": "user", "content": f"Command `{cmd}` output:\n```\n{output}\n```\nAnalyze."})
+        return jsonify({"response": "Error: The /run command is disabled in the Web UI for security reasons."})
     elif user_msg == "/clear":
         messages.clear()
         return jsonify({"response": "Conversation cleared."})
