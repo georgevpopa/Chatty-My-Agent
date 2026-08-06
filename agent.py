@@ -519,12 +519,14 @@ def main():
             parts = user_input[7:].split("|", 1)
             cmd = parts[0].strip()
             output = run_command(cmd)
+            last_command = cmd
+            last_command_output = output
             console.print(f"[dim]$ {cmd}[/dim]")
             console.print(f"[dim]{output[:300]}[/dim]")
             follow_up = parts[1].strip() if len(parts) > 1 else "Analyze this output."
             messages.append({"role": "user", "content": f"I ran `{cmd}` and got:\n```\n{output}\n```\n{follow_up}"})
 
-        # /fix
+        # Handle /fix command
         elif user_input.lower() == "/fix":
             if not last_command_output:
                 console.print("[yellow]No previous command to fix.[/yellow]")
