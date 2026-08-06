@@ -65,7 +65,8 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> list[str]
                 overlap_len += len(l.split())
                 if overlap_len > overlap:
                     break
-                overlap_lines.insert(0, l)
+                overlap_lines.append(l)
+            overlap_lines.reverse()
             current = overlap_lines
             current_len = overlap_len
         current.append(line)
