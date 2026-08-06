@@ -118,11 +118,11 @@ def index_file(file_path: str) -> int:
 def _read_pdf(path: Path) -> str:
     """Extract text from a PDF file."""
     import pymupdf
-    text = ""
     with pymupdf.open(str(path)) as doc:
-        for page in doc:
-            text += page.get_text() + "\n"
-    return text
+        parts = [page.get_text() for page in doc]
+    if not parts:
+        return ""
+    return "\n".join(parts) + "\n"
 
 
 def index_folder(folder_path: str) -> dict:
